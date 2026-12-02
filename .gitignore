@@ -1,0 +1,14 @@
+docs/
+src_data/
+*dSYM/
+
+# Swap and tmp files
+*swp
+
+# Tool configurations
+.zed/
+.clangd
+.clang-format
+
+# exclude executables
+2026/day01/day01
