@@ -2,8 +2,9 @@ docs/
 src_data/
 *dSYM/
 
-# Swap and tmp files
+# Swap, tmp and MacOS files
 *swp
+.DS_Store
 
 # Tool configurations
 .zed/
@@ -12,3 +13,4 @@ src_data/
 
 # exclude executables
 2026/day01/day01
+2026/day02/day02
