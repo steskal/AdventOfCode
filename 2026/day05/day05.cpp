@@ -11,6 +11,7 @@
 namespace {
     constexpr char delimiter {' '};
     constexpr int MAX_NO_OF_BUTTON_PRESSES {3};
+    constexpr int DISPLAY_DIGITS_LIMIT {4};
 }
 
 std::vector<std::string> split_buttons(std::string input, char delimiter);
@@ -18,6 +19,8 @@ std::vector<std::function<int(int)>> get_actions_from_input(std::string input, c
 void trim_button(std::string& button);
 void print_uint_set(std::set<unsigned int> input);
 unsigned int sum_uint_set(std::set<unsigned int> input);
+unsigned int part1(std::vector<std::function<int(int)>> actions);
+unsigned int part2(std::vector<std::function<int(int)>> actions);
 
 int main(int argc, char* argv[]) {
     if (argc < 2) {
@@ -30,7 +33,6 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    std::set<unsigned int> part1_possible_numbers;
 
     // Expecting only one line in the file! I'm not testing it if it really is. I'll just read
     // the first line
@@ -39,31 +41,9 @@ int main(int argc, char* argv[]) {
     //std::vector buttons = split_buttons(input, delimiter);
 
     std::vector actions = get_actions_from_input(input, delimiter);
-    std::set<unsigned int> previous_button_results;
-    previous_button_results.insert(0); // Microwave starts with zero
-
-    // Go through button combinations ut pt max button presses
-    for (int btp = 0; btp < MAX_NO_OF_BUTTON_PRESSES; btp++) {
-        std::set<unsigned int> current_results;
-        // Go through numbers fro the last run
-        for ( auto bt_result : previous_button_results) {
-            // Do not check what was already checked before
-            if(part1_possible_numbers.size() > 0 && part1_possible_numbers.contains(bt_result)) continue;
-
-            // Try all operations on the number
-            for (auto action : actions) {
-                current_results.insert(action(bt_result));
-            }
-        }
-
-        part1_possible_numbers.merge(previous_button_results);
-        previous_button_results = std::move(current_results);
-    }
-
-    part1_possible_numbers.merge(previous_button_results);
-
     // Print result
-    std::cout << "Part 1: " << sum_uint_set(part1_possible_numbers) << std::endl;
+    std::cout << "Part 1: " << part1(actions) << std::endl;
+    std::cout << "Part 2: " << part2(actions) << std::endl;
 
 }
 
@@ -192,6 +172,73 @@ unsigned int sum_uint_set(std::set<unsigned int> input) {
     }
 
     return result;
+}
+
+// Part 1 logic
+unsigned int part1(std::vector<std::function<int(int)>> actions) {
+    std::set<unsigned int> part1_possible_numbers;
+
+    std::set<unsigned int> previous_button_results;
+    previous_button_results.insert(0); // Microwave starts with zero
+
+    // Go through button combinations ut pt max button presses
+    for (int btp = 0; btp < MAX_NO_OF_BUTTON_PRESSES; btp++) {
+        std::set<unsigned int> current_results;
+        // Go through numbers fro the last run
+        for ( auto bt_result : previous_button_results) {
+            // Do not check what was already checked before
+            if(part1_possible_numbers.size() > 0 && part1_possible_numbers.contains(bt_result)) continue;
+
+            // Try all operations on the number
+            for (auto action : actions) {
+                current_results.insert(action(bt_result));
+            }
+        }
+
+        part1_possible_numbers.merge(previous_button_results);
+        previous_button_results = std::move(current_results);
+    }
+
+    part1_possible_numbers.merge(previous_button_results);
+
+    return sum_uint_set(part1_possible_numbers);
+}
+
+// Part 2 logic
+unsigned int part2(std::vector<std::function<int(int)>> actions) {
+
+    std::set<unsigned int> part2_possible_numbers;
+    std::set<unsigned int> previous_button_results;
+    previous_button_results.insert(0); //Micorvawe starts with 0 on the display
+
+    // While there are still numbers found within 5 digits
+    while(previous_button_results.size() > 0) {
+        std::set<unsigned int> current_results;
+
+        // Go through numbers form the last results
+        for ( auto bt_result : previous_button_results) {
+            // Do not check what was already checked before
+            if(part2_possible_numbers.size() > 0 && part2_possible_numbers.contains(bt_result))
+                continue;
+
+            // Try all operations on the number
+            for(auto action : actions) {
+                unsigned int action_result = action(bt_result);
+
+                // Skip more than 4 digits
+                if(action_result / (int) std::pow(10, DISPLAY_DIGITS_LIMIT) > 0) continue;
+
+                current_results.insert(action_result);
+            }
+
+        }
+
+        // Move the sets for the next pass
+        part2_possible_numbers.merge(previous_button_results);
+        previous_button_results = std::move(current_results);
+    }
+
+    return sum_uint_set(part2_possible_numbers);
 }
 
 // Helper functions
